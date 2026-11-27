@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:landin-page-brunna-fortuna": "node dist/landin-page-brunna-fortuna/server/server.mjs",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "favicons": "node scripts/favicons.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
