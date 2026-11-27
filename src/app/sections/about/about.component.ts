@@ -8,7 +8,7 @@ import {
   RevealDirective,
   SplitTextDirective,
 } from '../../core/animations';
-import { ABOUT } from '../../core/data/site-content';
+import { ABOUT, HERO } from '../../core/data/site-content';
 
 /**
  * Sobre. Animações: R-SLIDE (máscara diagonal) + P-IN na foto (assenta sem cortar a cabeça); R-H no título; R-P nos parágrafos;
@@ -20,6 +20,8 @@ import { ABOUT } from '../../core/data/site-content';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="sobre" class="about" aria-labelledby="about-title" appBgShift="light" tabindex="-1">
+      <!-- Só no celular: o parágrafo de apoio da hero, que lá foi encurtado. -->
+      <p class="container lead about__hero-lead" appSplitText="lines">{{ heroSubtitle }}</p>
       <div class="container about__grid">
         <div class="about__media" data-parallax-wrap>
           <div class="about__frame" appImageMask="diagonal">
@@ -64,4 +66,5 @@ import { ABOUT } from '../../core/data/site-content';
 })
 export class AboutComponent {
   protected readonly about = ABOUT;
+  protected readonly heroSubtitle = HERO.subtitle;
 }
