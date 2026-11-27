@@ -29,7 +29,7 @@ import { ABOUT } from '../../core/data/site-content';
               </div>
             </div>
           </div>
-          <p class="about__caption" appReveal="fade" [revealDelay]="0.6">
+          <p class="about__caption" appReveal="fade" [revealDelay]="0.15">
             Especialista em Famílias e Sucessões
           </p>
         </div>

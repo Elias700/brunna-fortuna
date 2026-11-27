@@ -173,3 +173,60 @@
   height: 3.5rem;
   background: var(--c-line-strong);
 }
+
+// ─── Entrada (CSS, sem depender do JS) ────────────────────────────
+// Começa na primeira pintura do HTML do SSR. A hidratação reaproveita os nós, então não repete.
+// `html.js-anim` só existe sem `prefers-reduced-motion: reduce` (script inline em index.html).
+// 0,6 s com power3.out; escalonamento de 0,06 s, com o último item começando em 0,3 s.
+$hero-ease: cubic-bezier(0.215, 0.61, 0.355, 1); // power3.out
+
+:host-context(html.js-anim) {
+  [data-hero-in] {
+    animation: hero-in 0.6s $hero-ease both;
+  }
+
+  .hero__title {
+    animation-delay: 0.06s;
+  }
+
+  .hero__subtitle {
+    animation-delay: 0.12s;
+  }
+
+  .hero__actions {
+    animation-delay: 0.18s;
+  }
+
+  .hero__credentials {
+    animation-delay: 0.24s;
+  }
+
+  .hero__cue-line {
+    animation-name: hero-line;
+    animation-delay: 0.3s;
+    transform-origin: top;
+  }
+
+  [data-hero-img] {
+    animation: hero-photo 0.7s $hero-ease both;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes hero-photo {
+  from {
+    transform: scale(1.04);
+  }
+}

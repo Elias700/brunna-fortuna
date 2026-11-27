@@ -1,13 +1,13 @@
-import { Directive, booleanAttribute, input, numberAttribute } from '@angular/core';
+import { Directive, input, numberAttribute } from '@angular/core';
 
-import { DELAY_REVEAL, DUR, STAGGER } from './motion-tokens';
+import { DELAY_REVEAL, ENTER, enterDelay } from './motion-tokens';
 import { revealOnEnter, useMotion } from './use-motion';
 
 export type RevealType = 'up' | 'line' | 'fade';
 
 /**
- * Reveal de bloco ao entrar na viewport. Port de `animateCtn` (R-CTN) e `animateLine` (R-LINE).
- * Disparo único via IntersectionObserver (ver `revealOnEnter`).
+ * Reveal de bloco ao entrar na viewport. Port de `animateCtn` (R-CTN) e `animateLine` (R-LINE),
+ * com entradas encurtadas (ver `ENTER`). Disparo único via IntersectionObserver (ver `revealOnEnter`).
  *
  * @example <div appReveal>…</div>
  * @example <ul appReveal revealChildren="li">…</ul>   (stagger entre os filhos)
@@ -15,7 +15,7 @@ export type RevealType = 'up' | 'line' | 'fade';
  */
 @Directive({
   selector: '[appReveal]',
-  host: { 'data-anim': '', '[attr.data-after-intro]': 'afterIntro() ? "" : null' },
+  host: { 'data-anim': '' },
 })
 export class RevealDirective {
   readonly type = input<RevealType, RevealType | ''>('up', {
@@ -27,9 +27,7 @@ export class RevealDirective {
   readonly revealIndex = input(0, { transform: numberAttribute });
   /** Seletor de filhos que recebem o stagger, em vez do próprio host. */
   readonly revealChildren = input<string>();
-  readonly revealStart = input('top 90%');
-  /** Espera a intro terminar (para elementos acima da dobra). */
-  readonly afterIntro = input(false, { transform: booleanAttribute });
+  readonly revealStart = input<string>(ENTER.start);
 
   constructor() {
     useMotion((scope) => {
@@ -44,7 +42,7 @@ export class RevealDirective {
           ? { clipPath: 'inset(0% 0% 100% 0%)' }
           : type === 'fade'
             ? { opacity: 0 }
-            : { opacity: 0, y: desktop ? 48 : 40 };
+            : { opacity: 0, y: desktop ? ENTER.y : ENTER.yMobile };
       const to =
         type === 'line'
           ? { clipPath: 'inset(0% 0% 0% 0%)' }
@@ -52,13 +50,14 @@ export class RevealDirective {
             ? { opacity: 1 }
             : { opacity: 1, y: 0 };
 
-      return revealOnEnter(scope, { start: this.revealStart(), afterIntro: this.afterIntro() }, () => {
+      return revealOnEnter(scope, { start: this.revealStart() }, () => {
         gsap.fromTo(targets, from, {
           ...to,
-          duration: DUR.l,
-          ease: 'Out',
-          delay: this.revealDelay() + this.revealIndex() * STAGGER,
-          stagger: STAGGER,
+          duration: type === 'fade' ? ENTER.durShort : ENTER.dur,
+          ease: ENTER.ease,
+          delay: enterDelay(this.revealDelay(), this.revealIndex()),
+          stagger: ENTER.stagger,
+          clearProps: type === 'line' ? 'clipPath' : 'transform',
         });
         show();
       });

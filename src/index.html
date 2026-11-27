@@ -15,16 +15,13 @@
   <script>
     // Ativa o estado inicial das animações só com JS e sem preferência por movimento reduzido.
     // Fail-safe: se as animações não iniciarem em 4s, o conteúdo volta a aparecer.
-    // A intro com o monograma roda uma vez por sessão (chave igual a INTRO_STORAGE_KEY).
+    // A hero não depende disto para aparecer: a entrada dela é CSS e começa na primeira pintura.
     (function (d) {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var h = d.documentElement;
       h.classList.add('js-anim');
-      try {
-        if (!sessionStorage.getItem('bf-intro-seen')) h.classList.add('intro-pending');
-      } catch (e) {}
       setTimeout(function () {
-        if (!h.classList.contains('anim-ready')) h.classList.remove('js-anim', 'intro-pending');
+        if (!h.classList.contains('anim-ready')) h.classList.remove('js-anim');
       }, 4000);
     })(document);
   </script>

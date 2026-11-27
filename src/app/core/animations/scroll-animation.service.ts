@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, NgZone, PLATFORM_ID, inject, signal } from '@angular/core';
 
-import { DUR, EASES, LENIS_OPTIONS, MEDIA } from './motion-tokens';
+import { EASES, LENIS_OPTIONS, MEDIA, SCROLL_TO_DURATION, TOUCH_MEDIA } from './motion-tokens';
 import type { LenisInstance, MotionLib } from './motion-types';
 
 /**
@@ -10,7 +10,8 @@ import type { LenisInstance, MotionLib } from './motion-types';
  * - Carrega GSAP, ScrollTrigger, SplitText, CustomEase e Lenis sob demanda, só no browser.
  * - Registra os easings do clone e cria o smooth scroll (Lenis) integrado ao ticker do GSAP.
  * - Tudo roda fora da zona do Angular.
- * - Com `prefers-reduced-motion: reduce`, o Lenis não é criado (e é destruído se a preferência mudar).
+ * - O Lenis só existe com mouse/trackpad e sem `prefers-reduced-motion: reduce`. Em telas de toque
+ *   a rolagem é a nativa. Se a preferência ou o tipo de ponteiro mudar, ele é criado ou destruído.
  */
 @Injectable({ providedIn: 'root' })
 export class ScrollAnimationService {
@@ -20,13 +21,6 @@ export class ScrollAnimationService {
 
   /** Preferência do usuário por movimento reduzido (atualizada em tempo real). */
   readonly reducedMotion = signal(false);
-  /** true quando a abertura (intro) terminou ou não vai acontecer. */
-  readonly introFinished = signal(false);
-  /**
-   * true quando a intro (ou o fail-safe em CSS) já tinha acabado antes de o JS chegar: o texto do hero
-   * já está visível, então os reveals com `afterIntro` são pulados para não piscar.
-   */
-  readonly introLate = signal(false);
 
   private libPromise?: Promise<MotionLib>;
   private lib?: MotionLib;
@@ -36,22 +30,10 @@ export class ScrollAnimationService {
   private refreshTimer?: ReturnType<typeof setTimeout>;
   private lockCount = 0;
 
-  private resolveIntro!: () => void;
-  /** Resolve quando a intro termina. Elementos acima da dobra esperam por ela antes de animar. */
-  readonly introDone: Promise<void> = new Promise<void>((resolve) => (this.resolveIntro = resolve));
-
   /** Carrega e inicializa as libs uma única vez. Rejeita no servidor. */
   load(): Promise<MotionLib> {
     if (!this.isBrowser) return Promise.reject(new Error('ScrollAnimationService: indisponível no servidor'));
     return (this.libPromise ??= this.init());
-  }
-
-  /** Marca a intro como concluída (chamado pelo IntroComponent ou quando a intro é pulada). */
-  completeIntro(opts: { late?: boolean } = {}): void {
-    if (opts.late) this.introLate.set(true);
-    if (this.introFinished()) return;
-    this.introFinished.set(true);
-    this.resolveIntro();
   }
 
   /** Rola até um elemento compensando o header fixo e move o foco para ele (acessibilidade). */
@@ -65,7 +47,7 @@ export class ScrollAnimationService {
 
     if (this.lenis) {
       // O Lenis já respeita o `scroll-padding-top` do <html> (= altura do header), então sem offset extra.
-      this.lenis.scrollTo(target, { duration: DUR.l, onComplete: focus });
+      this.lenis.scrollTo(target, { duration: SCROLL_TO_DURATION, onComplete: focus });
       return;
     }
     // Sem Lenis: `scroll-padding-top` (reset.scss) compensa o header.
@@ -79,7 +61,7 @@ export class ScrollAnimationService {
     else this.document.defaultView?.scrollTo(0, 0);
   }
 
-  /** Trava o scroll (menu mobile, intro). Chamadas aninhadas são contadas. */
+  /** Trava o scroll (menu mobile). Chamadas aninhadas são contadas. */
   lockScroll(): void {
     if (!this.isBrowser || this.lockCount++ > 0) return;
     const html = this.document.documentElement;
@@ -129,16 +111,24 @@ export class ScrollAnimationService {
 
     const win = this.document.defaultView!;
     const reduce = win.matchMedia(MEDIA.reduce);
+    const touch = win.matchMedia(TOUCH_MEDIA);
     this.reducedMotion.set(reduce.matches);
+    const syncLenis = (): void => {
+      if (reduce.matches || touch.matches) this.destroyLenis();
+      else this.createLenis();
+    };
 
     this.zone.runOutsideAngular(() => {
       win.history.scrollRestoration = 'manual';
-      if (!reduce.matches) this.createLenis();
+      syncLenis();
 
       reduce.addEventListener('change', (event) => {
         this.reducedMotion.set(event.matches);
-        if (event.matches) this.destroyLenis();
-        else this.createLenis();
+        syncLenis();
+        ScrollTrigger.refresh();
+      });
+      touch.addEventListener('change', () => {
+        syncLenis();
         ScrollTrigger.refresh();
       });
 

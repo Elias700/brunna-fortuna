@@ -1,4 +1,4 @@
-export { DUR, STAGGER, EASES, BREAKPOINT } from './motion-tokens';
+export { DUR, STAGGER, ENTER, SCRUB, EASES, BREAKPOINT } from './motion-tokens';
 export { ScrollAnimationService } from './scroll-animation.service';
 export { HeaderThemeService, type SectionTheme } from './header-theme.service';
 export { useMotion, type MotionScope } from './use-motion';

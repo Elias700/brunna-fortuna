@@ -89,8 +89,8 @@ export function useMotion(setup: MotionSetup): void {
 
 /** Converte um `start` no estilo ScrollTrigger ("top 90%") em rootMargin de IntersectionObserver. */
 function toRootMargin(start: string): string {
-  const match = /tops+(d+(?:.d+)?)%/.exec(start);
-  const percent = match ? Number(match[1]) : 90;
+  const match = /top\s+(\d+(?:\.\d+)?)%/.exec(start);
+  const percent = match ? Number(match[1]) : 88;
   return `0px 0px -${Math.max(0, 100 - percent)}% 0px`;
 }
 
@@ -98,26 +98,20 @@ function toRootMargin(start: string): string {
  * Reveal de disparo único com IntersectionObserver (em vez de ScrollTrigger): equivale a
  * `ScrollTrigger({ start, once: true })`, mas não entra no `refresh()` nem custa layout por gatilho.
  * O elemento fica oculto (`[data-anim]`) até entrar na tela; só então `play` monta o estado
- * inicial e anima. Com `afterIntro`, espera também o fim da intro.
+ * inicial e anima.
  * Devolve a função de limpeza (desconecta o observer e cancela execuções pendentes).
  */
 export function revealOnEnter(
-  scope: Pick<MotionScope, 'el' | 'service' | 'add' | 'show'>,
-  options: { start: string; afterIntro: boolean },
+  scope: Pick<MotionScope, 'el' | 'add'>,
+  options: { start: string },
   play: () => void,
 ): () => void {
   let alive = true;
-  const run = (): void => {
-    if (alive) scope.add(play);
-  };
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       observer.disconnect();
-      if (options.afterIntro) {
-        scope.service.introDone.then(() => (scope.service.introLate() ? scope.show() : run()));
-      }
-      else run();
+      if (alive) scope.add(play);
     },
     { rootMargin: toRootMargin(options.start) },
   );
