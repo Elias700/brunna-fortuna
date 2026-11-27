@@ -8,6 +8,7 @@ import { ContactNotConfiguredError, ContactService } from '../../core/contact/co
 import { mailtoUrl, whatsappUrl } from '../../core/data/links';
 import { CONTACT, CONTACT_SECTION, PROFILE, isPending } from '../../core/data/site-content';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { WhatsappIconComponent } from '../../shared/icon/whatsapp-icon.component';
 
 type FieldName = 'name' | 'phone' | 'email' | 'subject' | 'message' | 'consent';
 type Status = 'idle' | 'sending' | 'success' | 'error';
@@ -41,6 +42,7 @@ const MESSAGES: Record<FieldName, Record<string, string>> = {
     ReactiveFormsModule,
     RouterLink,
     IconComponent,
+    WhatsappIconComponent,
     BgShiftDirective,
     PinSectionDirective,
     RevealDirective,

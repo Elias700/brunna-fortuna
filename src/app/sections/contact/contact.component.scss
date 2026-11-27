@@ -127,6 +127,11 @@
     color: var(--c-wine);
   }
 
+  .contact__wa-icon {
+    margin-top: 2px;
+    color: var(--c-wine);
+  }
+
   div {
     display: grid;
   }
@@ -289,4 +294,10 @@
   &.is-error {
     color: var(--c-error);
   }
+}
+
+// Botão de WhatsApp com texto: glifo SVG de 20px alinhado ao centro da linha do texto.
+.contact__whatsapp {
+  gap: 10px;
+  line-height: 20px;
 }

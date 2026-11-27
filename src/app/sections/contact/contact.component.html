@@ -16,16 +16,22 @@
       <p class="lead contact__intro" appSplitText="lines">{{ section.intro }}</p>
 
       @if (whatsapp) {
-        <a class="btn contact__whatsapp" [href]="whatsapp" target="_blank" rel="noopener noreferrer" appReveal>
-          <app-icon name="whatsapp" [stroke]="1.6" />
-          Conversar pelo WhatsApp
-          <span class="visually-hidden">(abre em nova aba)</span>
+        <a
+          class="btn contact__whatsapp"
+          [href]="whatsapp"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Conversar com a advogada pelo WhatsApp (abre em nova aba)"
+          appReveal
+        >
+          <app-whatsapp-icon [size]="20" />
+          <span>Conversar pelo WhatsApp</span>
         </a>
       }
 
       <ul class="contact__list" role="list" appReveal revealChildren="li" [revealDelay]="0.15">
         <li>
-          <app-icon name="whatsapp" />
+          <app-whatsapp-icon class="contact__wa-icon" [size]="20" />
           <div>
             <span class="contact__label">WhatsApp</span>
             <span [class.todo]="pending(contact.whatsappDisplay)">{{ contact.whatsappDisplay }}</span>
