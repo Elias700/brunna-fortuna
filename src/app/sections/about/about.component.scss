@@ -116,3 +116,13 @@
   font-size: var(--fs-small);
   color: var(--c-muted);
 }
+
+// Parágrafo de apoio da hero, movido para cá no celular (a hero mostra só a frase curta).
+.about__hero-lead {
+  margin-bottom: var(--space-xl);
+  color: var(--c-muted);
+
+  @include up(md) {
+    display: none;
+  }
+}

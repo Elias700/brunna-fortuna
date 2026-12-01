@@ -173,3 +173,140 @@
   height: 3.5rem;
   background: var(--c-line-strong);
 }
+
+// A frase curta só existe no celular; o parágrafo completo, a partir de 768px.
+.hero__subtitle--short {
+  display: none;
+}
+
+// ─── Celular (< 768px) ────────────────────────────────────────────
+// A hero inteira (eyebrow, título, frase curta e CTA) cabe na menor área visível (100svh, com as
+// barras do navegador abertas), com uma folga livre embaixo para a barra flutuante do Safari.
+// A foto é o elemento elástico: ocupa o espaço que sobra, até 42svh, e encolhe em telas baixas.
+// O tamanho dela vem do layout, e não da imagem, por isso não há CLS.
+@include down(md) {
+  .hero__stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; // fallback para navegadores sem svh
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + var(--space-s));
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); // ~88px livres + área segura
+  }
+
+  .hero__grid {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .hero__media {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 7rem;
+    max-height: 42svh;
+  }
+
+  .hero__frame {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    max-height: none;
+    height: auto;
+
+    img {
+      object-position: 50% 10%; // rosto e cabelo inteiros no recorte horizontal
+    }
+  }
+
+  .hero__content {
+    flex: none;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: var(--space-xs);
+  }
+
+  // Até 3 linhas em 375px: "Advocacia em Direito" (1) + "das Famílias e das Sucessões" (2).
+  .hero__title {
+    font-size: clamp(2rem, 0.9rem + 5.6vw, 2.75rem);
+    line-height: 1.08;
+  }
+
+  .hero__subtitle {
+    margin-top: var(--space-xs);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .hero__subtitle--short {
+    display: block;
+  }
+
+  .hero__subtitle--full,
+  .hero__action--secondary,
+  .hero__credentials {
+    display: none;
+  }
+
+  .hero__actions {
+    margin-top: var(--space-m);
+  }
+}
+
+// ─── Entrada (CSS, sem depender do JS) ────────────────────────────
+// Começa na primeira pintura do HTML do SSR. A hidratação reaproveita os nós, então não repete.
+// `html.js-anim` só existe sem `prefers-reduced-motion: reduce` (script inline em index.html).
+// 0,6 s com power3.out; escalonamento de 0,06 s, com o último item começando em 0,3 s.
+$hero-ease: cubic-bezier(0.215, 0.61, 0.355, 1); // power3.out
+
+:host-context(html.js-anim) {
+  [data-hero-in] {
+    animation: hero-in 0.6s $hero-ease both;
+  }
+
+  .hero__title {
+    animation-delay: 0.06s;
+  }
+
+  .hero__subtitle {
+    animation-delay: 0.12s;
+  }
+
+  .hero__actions {
+    animation-delay: 0.18s;
+  }
+
+  .hero__credentials {
+    animation-delay: 0.24s;
+  }
+
+  .hero__cue-line {
+    animation-name: hero-line;
+    animation-delay: 0.3s;
+    transform-origin: top;
+  }
+
+  [data-hero-img] {
+    animation: hero-photo 0.7s $hero-ease both;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes hero-photo {
+  from {
+    transform: scale(1.04);
+  }
+}

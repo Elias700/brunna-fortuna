@@ -7,7 +7,7 @@
  *  - public/media/palestra.mp4                vídeo (cópia)
  *  - src/app/core/data/images.generated.ts    manifesto tipado (dimensões e larguras disponíveis)
  *
- * Também gera favicon.ico/.svg, apple-touch-icon, ícones do manifest (public/icons) e og-image.jpg.
+ * Também gera og-image.jpg e chama scripts/favicons.mjs (favicon.ico/.svg, apple-touch-icon e public/icons).
  *
  * Uso: npm run images
  */
@@ -15,6 +15,8 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+
+import { generateFavicons } from './favicons.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'media-src');
@@ -82,59 +84,9 @@ async function logo() {
 const PUBLIC = path.join(ROOT, 'public');
 const NAVY = { r: 14, g: 26, b: 43, alpha: 1 };
 
-/** Monograma dourado centralizado num quadrado azul-marinho (ícones do app). `pad` = margem relativa. */
-async function brandSquare(size, pad = 0.18, radius = 0) {
-  const trimmed = await sharp(path.join(SRC, LOGO_FILE)).trim({ threshold: 1 }).png().toBuffer();
-  const inner = Math.round(size * (1 - pad * 2));
-  const mark = await sharp(trimmed).resize({ width: inner, height: inner, fit: 'inside' }).toBuffer();
-  const base = sharp({ create: { width: size, height: size, channels: 4, background: NAVY } }).composite([
-    { input: mark, gravity: 'center' },
-  ]);
-  if (!radius) return base.png().toBuffer();
-  const mask = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#fff"/></svg>`);
-  return sharp(await base.png().toBuffer()).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
-}
-
-/** ICO com imagens PNG embutidas (formato aceito por todos os navegadores atuais). */
-function toIco(pngs) {
-  const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 0);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(pngs.length, 4);
-  let offset = 6 + 16 * pngs.length;
-  const dir = pngs.map(({ size, data }) => {
-    const e = Buffer.alloc(16);
-    e.writeUInt8(size >= 256 ? 0 : size, 0);
-    e.writeUInt8(size >= 256 ? 0 : size, 1);
-    e.writeUInt16LE(1, 4);
-    e.writeUInt16LE(32, 6);
-    e.writeUInt32LE(data.length, 8);
-    e.writeUInt32LE(offset, 12);
-    offset += data.length;
-    return e;
-  });
-  return Buffer.concat([header, ...dir, ...pngs.map((p) => p.data)]);
-}
-
 async function brandAssets() {
-  const ICONS = path.join(PUBLIC, 'icons');
-  await mkdir(ICONS, { recursive: true });
-
-  const ico = [];
-  for (const size of [16, 32, 48]) ico.push({ size, data: await brandSquare(size, 0.08, Math.round(size * 0.18)) });
-  await writeFile(path.join(PUBLIC, 'favicon.ico'), toIco(ico));
-
-  // SVG com o PNG embutido. TODO: trocar por um SVG vetorial do monograma quando houver.
-  const svgPng = (await brandSquare(64, 0.1, 12)).toString('base64');
-  await writeFile(
-    path.join(PUBLIC, 'favicon.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><image width="64" height="64" xlink:href="data:image/png;base64,${svgPng}"/></svg>\n`,
-  );
-
-  await writeFile(path.join(PUBLIC, 'apple-touch-icon.png'), await brandSquare(180, 0.16));
-  await writeFile(path.join(ICONS, 'icon-192.png'), await brandSquare(192, 0.16));
-  await writeFile(path.join(ICONS, 'icon-512.png'), await brandSquare(512, 0.16));
-  await writeFile(path.join(ICONS, 'icon-maskable-512.png'), await brandSquare(512, 0.26));
+  // Favicons e ícones do manifest: scripts/favicons.mjs.
+  await generateFavicons();
 
   // og-image 1200×630: texto e monograma à esquerda, foto do hero à direita.
   const W = 1200;

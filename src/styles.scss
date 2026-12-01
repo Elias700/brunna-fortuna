@@ -20,18 +20,6 @@ html.js-anim [data-anim]:focus-within {
   opacity: 1 !important;
 }
 
-// Fail-safe do hero: se o JS ainda não chegou quando a intro acaba (rede lenta), o texto aparece
-// aos 1,8 s sem animação, em vez de ficar oculto esperando o bundle.
-html.js-anim [data-anim][data-after-intro]:not(.anim-shown) {
-  animation: anim-failsafe 0s 1.8s forwards;
-}
-
-@keyframes anim-failsafe {
-  to {
-    opacity: 1;
-  }
-}
-
 // ─── Utilitários ──────────────────────────────────────────────────
 .container {
   @include container;

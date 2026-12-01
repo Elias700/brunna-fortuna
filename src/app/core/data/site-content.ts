@@ -82,9 +82,9 @@ export const CONTACT = {
   whatsappMessage: 'Olá, Dra. Brunna. Gostaria de agendar uma conversa sobre um assunto de Direito de Família/Sucessões.',
   email: 'TODO: e-mail profissional' as string,
   address: 'TODO: endereço do escritório' as string,
-  city: 'TODO: cidade/UF' as string,
+  city: 'Salvador/BA' as string,
   hours: 'TODO: horário de atendimento' as string,
-  instagram: 'TODO: URL do Instagram' as string,
+  instagram: 'https://www.instagram.com/_bfadvocacia/' as string,
   linkedin: 'TODO: URL do LinkedIn' as string,
 } as const;
 
@@ -118,6 +118,9 @@ export const HERO = {
   eyebrow: 'Brunna Fortuna · Advogada',
   titleLead: 'Advocacia em Direito',
   titleAccent: 'das Famílias e das Sucessões',
+  /** Frase de apoio curta (≤ 90 caracteres), usada na hero no celular. */
+  subtitleShort: 'Orientação jurídica cuidadosa para os momentos que transformam uma família.',
+  /** Na hero a partir de 768px. No celular, este parágrafo abre a seção "Sobre". */
   subtitle:
     'Orientação jurídica cuidadosa para os momentos que transformam uma família: separações, cuidado com os filhos, heranças e a organização do patrimônio entre gerações.',
   primaryCta: CTA_LABEL,

@@ -2,30 +2,28 @@
   <div class="hero__stage">
     <div class="hero__grid container">
       <div class="hero__content" data-pin="content">
-        <p class="eyebrow hero__eyebrow" appReveal="fade" afterIntro [revealDelay]="0.1">{{ hero.eyebrow }}</p>
+        <p class="eyebrow hero__eyebrow" data-hero-in>{{ hero.eyebrow }}</p>
 
-        <h1 id="hero-title" class="hero__title" [attr.aria-label]="title">
-          <span class="hero__title-lead" appSplitText="chars" splitAria="hidden" afterIntro [splitDelay]="0.15">{{
-            hero.titleLead
-          }}</span>
-          <em class="hero__title-accent" appSplitText="charsSlide" splitAria="hidden" afterIntro [splitDelay]="0.45">{{
-            hero.titleAccent
-          }}</em>
+        <h1 id="hero-title" class="hero__title" data-hero-in [attr.aria-label]="title">
+          <span class="hero__title-lead">{{ hero.titleLead }}</span>
+          <em class="hero__title-accent">{{ hero.titleAccent }}</em>
         </h1>
 
-        <p class="lead hero__subtitle" appSplitText="lines" afterIntro [splitDelay]="0.7">{{ hero.subtitle }}</p>
+        <!-- Celular: só a frase curta. O parágrafo completo abre a seção "Sobre" (about.component). -->
+        <p class="lead hero__subtitle hero__subtitle--short" data-hero-in>{{ hero.subtitleShort }}</p>
+        <p class="lead hero__subtitle hero__subtitle--full" data-hero-in>{{ hero.subtitle }}</p>
 
-        <div class="hero__actions" appReveal revealChildren=".hero__action" afterIntro [revealDelay]="0.9">
+        <div class="hero__actions" data-hero-in>
           <a class="btn hero__action" [appMagnetic]="14" [href]="nav.href('contato')" (click)="nav.go('contato', $event)">
             {{ hero.primaryCta }}
           </a>
-          <a class="btn btn--ghost hero__action" [href]="nav.href('atuacao')" (click)="nav.go('atuacao', $event)">
+          <a class="btn btn--ghost hero__action hero__action--secondary" [href]="nav.href('atuacao')" (click)="nav.go('atuacao', $event)">
             {{ hero.secondaryCta }}
             <app-icon name="arrow-down" />
           </a>
         </div>
 
-        <ul class="hero__credentials" role="list" appReveal="fade" afterIntro [revealDelay]="1.1">
+        <ul class="hero__credentials" role="list" data-hero-in>
           <li>Especialista pela {{ profile.institutions.epd.short }}</li>
           <li>Diretoria do {{ profile.institutions.ibdfam.short }}</li>
           <li>Palestrante</li>
@@ -47,7 +45,7 @@
     </div>
 
     <div class="hero__cue" aria-hidden="true">
-      <span class="hero__cue-line" appReveal="line" afterIntro [revealDelay]="1.2"></span>
+      <span class="hero__cue-line" data-hero-in></span>
       <span class="hero__cue-label">Role</span>
     </div>
   </div>

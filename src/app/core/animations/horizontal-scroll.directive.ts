@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 
-import { DUR, STAGGER } from './motion-tokens';
+import { ENTER, SCRUB } from './motion-tokens';
 import { useMotion } from './use-motion';
 
 /**
@@ -13,7 +13,7 @@ import { useMotion } from './use-motion';
  *       <div data-hscroll="track">            ← trilho (flex, sem quebra) que anda em X
  *         <article data-hscroll="item">…</article>
  *
- * Desktop (≥ 992px): o trilho percorre `scrollWidth − largura` com scrub 0.25. Os itens fazem
+ * Desktop (≥ 992px): o trilho percorre `scrollWidth − largura` com scrub suave (`SCRUB`). Os itens fazem
  * reveal pelo `containerAnimation`. Diferença em relação ao clone: o tween do trilho usa `ease: 'none'`,
  * obrigatório para `containerAnimation` calcular as posições certas.
  * Abaixo disso, ou com movimento reduzido, o CSS mostra uma lista vertical e os itens fazem um reveal simples.
@@ -31,13 +31,13 @@ export class HorizontalScrollDirective {
         items.forEach((item) =>
           gsap.fromTo(
             item,
-            { opacity: 0, y: 40 },
+            { opacity: 0, y: ENTER.yMobile },
             {
               opacity: 1,
               y: 0,
-              duration: DUR.l,
-              ease: 'Out',
-              scrollTrigger: { trigger: item, start: 'top 90%', once: true },
+              duration: ENTER.dur,
+              ease: ENTER.ease,
+              scrollTrigger: { trigger: item, start: ENTER.start, once: true },
             },
           ),
         );
@@ -60,7 +60,7 @@ export class HorizontalScrollDirective {
           trigger: el,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.25,
+          scrub: SCRUB,
           invalidateOnRefresh: true,
         },
       });
@@ -72,7 +72,7 @@ export class HorizontalScrollDirective {
           {
             xPercent: gsap.utils.wrap([5, -18, 12]),
             ease: 'none',
-            scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.25 },
+            scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: SCRUB },
           },
         );
       }
@@ -80,13 +80,13 @@ export class HorizontalScrollDirective {
       items.forEach((item, i) =>
         gsap.fromTo(
           item,
-          { opacity: 0, y: 48 },
+          { opacity: 0, y: ENTER.y },
           {
             opacity: 1,
             y: 0,
-            duration: DUR.l,
-            ease: 'Out',
-            delay: (i % 2) * STAGGER,
+            duration: ENTER.dur,
+            ease: ENTER.ease,
+            delay: (i % 2) * ENTER.stagger,
             scrollTrigger: { trigger: item, containerAnimation: tween, start: 'left 92%', once: true },
           },
         ),
