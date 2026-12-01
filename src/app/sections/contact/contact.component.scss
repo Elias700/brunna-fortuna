@@ -232,6 +232,134 @@
   }
 }
 
+// ─── Select (Assunto) ─────────────────────────────────────────────
+// Campo fechado: seta própria em vinho e "Selecione" em tom secundário. Vale em todos os navegadores.
+// A lista aberta segue a paleta do site onde há suporte a `appearance: base-select` (Chrome/Edge 135+).
+// Nos demais (Safari, Firefox, iOS), a lista continua a nativa do sistema. O elemento é sempre o
+// <select> nativo: teclado, leitor de tela e formulário funcionam do mesmo jeito.
+.field select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a2e2e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.125rem;
+  cursor: pointer;
+
+  // Nenhum assunto escolhido ainda: "Selecione" em tom secundário.
+  &:has(option[value='']:checked) {
+    color: var(--c-muted);
+  }
+
+  @include hover {
+    border-color: var(--c-ink);
+  }
+}
+
+@supports (appearance: base-select) {
+  .field select,
+  .field select::picker(select) {
+    appearance: base-select;
+  }
+
+  .field select {
+    display: flex;
+    align-items: center;
+    background-image: none;
+
+    &::picker-icon {
+      display: block;
+      flex: none;
+      margin-left: auto;
+      margin-right: -1.85rem; // ocupa o padding-right reservado para a seta
+      width: 1.125rem;
+      height: 1.125rem;
+      content: '';
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a2e2e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transition: rotate var(--dur-s) var(--ease-out);
+    }
+
+    &:open {
+      border-color: var(--c-wine);
+      box-shadow: 0 0 0 3px rgb(122 46 46 / 22%);
+
+      &::picker-icon {
+        rotate: 180deg;
+      }
+    }
+  }
+
+  // Lista aberta
+  .field select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-m);
+    background: var(--c-paper-raised);
+    box-shadow: var(--shadow-soft);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.18s var(--ease-out),
+      translate 0.18s var(--ease-out),
+      display 0.18s allow-discrete,
+      overlay 0.18s allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .field option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--tap);
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-s);
+    color: var(--c-graphite);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-s) var(--ease),
+      color var(--dur-s) var(--ease);
+
+    // "Selecione" é só o rótulo do campo fechado: não entra na lista.
+    &[value=''] {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: var(--c-sand);
+      color: var(--c-ink);
+    }
+
+    &:checked {
+      color: var(--c-wine);
+      font-weight: 600;
+    }
+
+    // Marca da opção escolhida, à direita, em vinho.
+    &::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--c-wine);
+    }
+  }
+
+  @include reduced-motion {
+    .field select::picker(select),
+    .field select::picker-icon {
+      transition: none;
+    }
+  }
+}
+
 .field__hint {
   font-size: 0.8125rem;
   color: var(--c-muted);
